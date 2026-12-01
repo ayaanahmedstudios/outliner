@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>outliner</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  * {
+    box-sizing: border-box;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: #0a0a0a;
+    color: #f4f4f5;
+    overflow-x: hidden;
+  }
+
+  .grid-dark {
+    background-color: #121212;
+    background-image:
+      linear-gradient(45deg, #1c1c1c 25%, transparent 25%),
+      linear-gradient(-45deg, #1c1c1c 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #1c1c1c 75%),
+      linear-gradient(-45deg, transparent 75%, #1c1c1c 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  }
+
+  .grid-light {
+    background-color: #f4f4f5;
+    background-image:
+      linear-gradient(45deg, #e4e4e7 25%, transparent 25%),
+      linear-gradient(-45deg, #e4e4e7 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #e4e4e7 75%),
+      linear-gradient(-45deg, transparent 75%, #e4e4e7 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  }
+
+  input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 4px;
+    background: #27272a;
+    border-radius: 999px;
+    outline: none;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #ffffff;
+    cursor: pointer;
+    border: 1.5px solid #0a0a0a;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: #ffffff;
+    cursor: pointer;
+    border: 1.5px solid #0a0a0a;
+  }
+
+  input[type="color"] {
+    -webkit-appearance: none;
+    border: none;
+    padding: 0;
+    background: none;
+    cursor: pointer;
+  }
+
+  input[type="color"]::-webkit-color-swatch-wrapper {
+    padding: 0;
+  }
+
+  input[type="color"]::-webkit-color-swatch {
+    border: 1px solid #27272a;
+    border-radius: 6px;
+  }
+
+  .thin-scroll::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .thin-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .thin-scroll::-webkit-scrollbar-thumb {
+    background: #27272a;
+    border-radius: 999px;
+  }
+</style>
+</head>
+<body class="h-screen flex flex-col bg-[#0a0a0a] text-zinc-100 select-none overflow-hidden">
+
+  <header class="h-12 border-b border-zinc-800/80 px-4 flex items-center justify-between shrink-0">
+    <span class="text-sm font-medium tracking-tight lowercase text-zinc-100">outliner</span>
+    <div class="flex items-center gap-2">
+      <button id="btnUpload" type="button" class="px-2.5 py-1 rounded-md text-xs text-zinc-300 hover:text-white hover:bg-zinc-900 border border-zinc-800 transition">
+        upload
+      </button>
+      <button id="btnReset" type="button" class="px-2.5 py-1 rounded-md text-xs text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900 transition">
+        reset
+      </button>
+      <button id="btnExport" type="button" class="px-3 py-1 rounded-md text-xs font-medium bg-white text-black hover:bg-zinc-200 transition">
+        export png
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
+
+    <section id="workspace" class="relative flex-1 min-h-[44vh] lg:min-h-0 flex flex-col overflow-hidden">
+      <div id="viewport" class="relative flex-1 w-full h-full flex items-center justify-center grid-dark overflow-hidden cursor-grab active:cursor-grabbing touch-none">
+        <canvas id="canvas" class="max-w-none pointer-events-none"></canvas>
+
+        <div id="dropzone" class="absolute inset-4 sm:inset-8 rounded-xl border border-dashed border-zinc-800 hover:border-zinc-600 bg-[#0a0a0a]/90 flex flex-col items-center justify-center p-6 text-center cursor-pointer transition z-10">
+          <p class="text-sm font-medium text-zinc-200 mb-1">drop image, paste, or select file</p>
+          <p class="text-xs text-zinc-500 mb-4">png, jpeg, webp, gif, svg</p>
+          <div class="flex items-center gap-3">
+            <button id="btnChoose" type="button" class="px-3.5 py-1.5 rounded-md text-xs font-medium bg-white text-black hover:bg-zinc-200 transition">
+              choose file
+            </button>
+            <button id="btnSample" type="button" class="px-3 py-1.5 rounded-md text-xs text-zinc-400 hover:text-zinc-200 border border-zinc-800 transition">
+              try sample
+            </button>
+          </div>
+        </div>
+
+        <div id="dragMask" class="hidden absolute inset-3 rounded-xl border border-white/40 bg-black/70 z-20 flex items-center justify-center pointer-events-none">
+          <span class="text-xs font-medium text-white">release to load</span>
+        </div>
+
+        <div id="toolbar" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 px-2 py-1 rounded-lg bg-[#0a0a0a]/90 border border-zinc-800 flex items-center gap-1.5 z-10">
+          <button id="btnZoomOut" type="button" class="px-2 py-0.5 text-xs text-zinc-400 hover:text-white">-</button>
+          <span id="zoomText" class="text-[11px] font-mono text-zinc-300 min-w-[38px] text-center">100%</span>
+          <button id="btnZoomIn" type="button" class="px-2 py-0.5 text-xs text-zinc-400 hover:text-white">+</button>
+          <button id="btnFit" type="button" class="px-1.5 py-0.5 text-[11px] text-zinc-400 hover:text-white">fit</button>
+          <div class="w-px h-3.5 bg-zinc-800"></div>
+          <button id="btnCompare" type="button" class="px-2 py-0.5 rounded text-[11px] text-zinc-300 hover:text-white hover:bg-zinc-800 transition">
+            compare
+          </button>
+          <div class="w-px h-3.5 bg-zinc-800"></div>
+          <div class="flex items-center gap-1 px-0.5">
+            <button type="button" data-bg="grid-dark" class="bg-opt w-3.5 h-3.5 rounded-sm grid-dark border border-white"></button>
+            <button type="button" data-bg="grid-light" class="bg-opt w-3.5 h-3.5 rounded-sm grid-light border border-zinc-700"></button>
+            <button type="button" data-bg="solid-dark" class="bg-opt w-3.5 h-3.5 rounded-sm bg-[#0a0a0a] border border-zinc-700"></button>
+            <button type="button" data-bg="solid-light" class="bg-opt w-3.5 h-3.5 rounded-sm bg-white border border-zinc-700"></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <aside class="w-full lg:w-[320px] xl:w-[340px] border-t lg:border-t-0 lg:border-l border-zinc-800/80 bg-[#0a0a0a] flex-1 lg:flex-initial overflow-y-auto thin-scroll p-4 space-y-5">
+
+      <div class="space-y-3.5">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-zinc-300">thickness</span>
+            <span id="valThickness" class="font-mono text-zinc-400">16px</span>
+          </div>
+          <input id="inpThickness" type="range" min="0" max="100" value="16">
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-zinc-300">smoothing</span>
+            <span id="valSmooth" class="font-mono text-zinc-400">60%</span>
+          </div>
+          <input id="inpSmooth" type="range" min="0" max="100" value="60">
+        </div>
+
+        <div class="space-y-1.5">
+          <span class="text-xs text-zinc-300 block">style</span>
+          <div class="grid grid-cols-3 gap-1 p-0.5 rounded-lg bg-zinc-900 border border-zinc-800/80">
+            <button type="button" data-style="solid" class="style-opt py-1 rounded-md text-xs font-medium bg-zinc-800 text-white">solid</button>
+            <button type="button" data-style="double" class="style-opt py-1 rounded-md text-xs text-zinc-400 hover:text-zinc-200">double</button>
+            <button type="button" data-style="dashed" class="style-opt py-1 rounded-md text-xs text-zinc-400 hover:text-zinc-200">dashed</button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-zinc-300">color</span>
+            <div class="flex items-center gap-1.5">
+              <input id="inpHex" type="text" value="#ffffff" maxlength="7" class="w-16 px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-[11px] font-mono text-zinc-200 uppercase focus:outline-none focus:border-zinc-600">
+              <input id="inpColor" type="color" value="#ffffff" class="w-6 h-6 rounded">
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" data-swatch="#ffffff" class="swatch w-5 h-5 rounded-full bg-white border border-white"></button>
+            <button type="button" data-swatch="#0a0a0a" class="swatch w-5 h-5 rounded-full bg-[#0a0a0a] border border-zinc-700"></button>
+            <button type="button" data-swatch="cutout" title="cutout gap" class="swatch w-5 h-5 rounded-full grid-dark border border-zinc-700"></button>
+            <button type="button" data-swatch="#facc15" class="swatch w-5 h-5 rounded-full bg-yellow-400 border border-zinc-700"></button>
+            <button type="button" data-swatch="#f43f5e" class="swatch w-5 h-5 rounded-full bg-rose-500 border border-zinc-700"></button>
+            <button type="button" data-swatch="#38bdf8" class="swatch w-5 h-5 rounded-full bg-sky-400 border border-zinc-700"></button>
+            <button type="button" data-swatch="#4ade80" class="swatch w-5 h-5 rounded-full bg-green-400 border border-zinc-700"></button>
+          </div>
+        </div>
+
+        <div id="doubleOpts" class="hidden space-y-3 pt-2 border-t border-zinc-800/70">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-zinc-400">inner gap</span>
+              <span id="valInnerGap" class="font-mono text-zinc-400">4px</span>
+            </div>
+            <input id="inpInnerGap" type="range" min="0" max="24" value="4">
+          </div>
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-zinc-400">outer rim</span>
+              <span id="valOuterWidth" class="font-mono text-zinc-400">6px</span>
+            </div>
+            <input id="inpOuterWidth" type="range" min="1" max="36" value="6">
+          </div>
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-zinc-400">rim color</span>
+            <input id="inpOuterColor" type="color" value="#18181b" class="w-6 h-6 rounded">
+          </div>
+        </div>
+
+        <div id="dashOpts" class="hidden space-y-1.5 pt-2 border-t border-zinc-800/70">
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-zinc-400">dash spacing</span>
+            <span id="valDashGap" class="font-mono text-zinc-400">12px</span>
+          </div>
+          <input id="inpDashGap" type="range" min="4" max="36" value="12">
+        </div>
+
+        <label class="flex items-center justify-between text-xs text-zinc-300 pt-1 cursor-pointer">
+          <span>fill interior holes</span>
+          <input id="chkFillHoles" type="checkbox" checked class="accent-white w-3.5 h-3.5 rounded">
+        </label>
+      </div>
+
+      <div class="pt-4 border-t border-zinc-800/80 space-y-3.5">
+        <label class="flex items-center justify-between text-xs text-zinc-200 font-medium cursor-pointer">
+          <span>remove background</span>
+          <input id="chkRemoveBg" type="checkbox" checked class="accent-white w-3.5 h-3.5 rounded">
+        </label>
+
+        <div id="bgOpts" class="space-y-3">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-zinc-400">tolerance</span>
+              <span id="valTol" class="font-mono text-zinc-400">26%</span>
+            </div>
+            <input id="inpTol" type="range" min="1" max="85" value="26">
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-zinc-400">feather</span>
+              <span id="valFeather" class="font-mono text-zinc-400">2px</span>
+            </div>
+            <input id="inpFeather" type="range" min="0" max="10" value="2">
+          </div>
+
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-zinc-400">key color</span>
+            <div class="flex items-center gap-2">
+              <button id="btnAutoKey" type="button" class="text-[11px] text-zinc-400 hover:text-white underline">auto</button>
+              <input id="inpKeyColor" type="color" value="#ffffff" class="w-6 h-6 rounded">
+            </div>
+          </div>
+
+          <label class="flex items-center justify-between text-xs text-zinc-400 cursor-pointer">
+            <span>contiguous flood-fill</span>
+            <input id="chkFlood" type="checkbox" checked class="accent-white w-3.5 h-3.5 rounded">
+          </label>
+        </div>
+      </div>
+
+      <div class="pt-4 border-t border-zinc-800/80 space-y-3.5">
+        <label class="flex items-center justify-between text-xs text-zinc-200 font-medium cursor-pointer">
+          <span>drop shadow</span>
+          <input id="chkShadow" type="checkbox" checked class="accent-white w-3.5 h-3.5 rounded">
+        </label>
+
+        <div id="shadowOpts" class="space-y-3">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-zinc-400">blur</span>
+              <span id="valBlur" class="font-mono text-zinc-400">16px</span>
+            </div>
+            <input id="inpBlur" type="range" min="0" max="60" value="16">
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] text-zinc-400">
+                <span>offset x</span>
+                <span id="valOffX" class="font-mono">0</span>
+              </div>
+              <input id="inpOffX" type="range" min="-30" max="30" value="0">
+            </div>
+            <div class="space-y-1">
+              <div class="flex justify-between text-[11px] text-zinc-400">
+                <span>offset y</span>
+                <span id="valOffY" class="font-mono">6</span>
+              </div>
+              <input id="inpOffY" type="range" min="-30" max="30" value="6">
+            </div>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-zinc-400">opacity</span>
+              <span id="valOpac" class="font-mono text-zinc-400">35%</span>
+            </div>
+            <input id="inpOpac" type="range" min="0" max="100" value="35">
+          </div>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,image/*" class="hidden">
+
+<script>
+(() => {
+  const state = {
+    img: null,
+    name: 'outliner',
+    thickness: 16,
+    smooth: 60,
+    style: 'solid',
+    color: '#ffffff',
+    cutoutMode: false,
+    innerGap: 4,
+    outerWidth: 6,
+    outerColor: '#18181b',
+    dashGap: 12,
+    fillHoles: true,
+    removeBg: true,
+    tol: 26,
+    feather: 2,
+    keyColor: { r: 255, g: 255, b: 255 },
+    flood: true,
+    shadow: true,
+    blur: 16,
+    offX: 0,
+    offY: 6,
+    opac: 35,
+    comparing: false,
+    zoom: 1,
+    panX: 0,
+    panY: 0
+  };
+
+  const el = id => document.getElementById(id);
+  const ui = {
+    fileInput: el('fileInput'),
+    workspace: el('workspace'),
+    viewport: el('viewport'),
+    canvas: el('canvas'),
+    dropzone: el('dropzone'),
+    dragMask: el('dragMask'),
+    toolbar: el('toolbar'),
+    btnUpload: el('btnUpload'),
+    btnChoose: el('btnChoose'),
+    btnSample: el('btnSample'),
+    btnReset: el('btnReset'),
+    btnExport: el('btnExport'),
+    btnZoomIn: el('btnZoomIn'),
+    btnZoomOut: el('btnZoomOut'),
+    btnFit: el('btnFit'),
+    zoomText: el('zoomText'),
+    btnCompare: el('btnCompare'),
+    inpThickness: el('inpThickness'),
+    valThickness: el('valThickness'),
+    inpSmooth: el('inpSmooth'),
+    valSmooth: el('valSmooth'),
+    inpColor: el('inpColor'),
+    inpHex: el('inpHex'),
+    doubleOpts: el('doubleOpts'),
+    inpInnerGap: el('inpInnerGap'),
+    valInnerGap: el('valInnerGap'),
+    inpOuterWidth: el('inpOuterWidth'),
+    valOuterWidth: el('valOuterWidth'),
+    inpOuterColor: el('inpOuterColor'),
+    dashOpts: el('dashOpts'),
+    inpDashGap: el('inpDashGap'),
+    valDashGap: el('valDashGap'),
+    chkFillHoles: el('chkFillHoles'),
+    chkRemoveBg: el('chkRemoveBg'),
+    bgOpts: el('bgOpts'),
+    inpTol: el('inpTol'),
+    valTol: el('valTol'),
+    inpFeather: el('inpFeather'),
+    valFeather: el('valFeather'),
+    inpKeyColor: el('inpKeyColor'),
+    btnAutoKey: el('btnAutoKey'),
+    chkFlood: el('chkFlood'),
+    chkShadow: el('chkShadow'),
+    shadowOpts: el('shadowOpts'),
+    inpBlur: el('inpBlur'),
+    valBlur: el('valBlur'),
+    inpOffX: el('inpOffX'),
+    valOffX: el('valOffX'),
+    inpOffY: el('inpOffY'),
+    valOffY: el('valOffY'),
+    inpOpac: el('inpOpac'),
+    valOpac: el('valOpac')
+  };
+
+  let timer = null;
+  let subjectCache = null;
+  let subjectCacheKey = '';
+
+  function hexToRgb(hex) {
+    const clean = hex.replace('#', '');
+    const n = parseInt(clean, 16);
+    return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
+  }
+
+  function rgbToHex(r, g, b) {
+    return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+  }
+
+  function analyzeImage(img) {
+    const w = img.naturalWidth || img.width;
+    const h = img.naturalHeight || img.height;
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0);
+    const data = ctx.getImageData(0, 0, w, h).data;
+
+    let trans = 0;
+    let total = 0;
+    const step = Math.max(1, Math.floor((w * h) / 10000));
+    for (let i = 3; i < data.length; i += 4 * step) {
+      total++;
+      if (data[i] < 245) trans++;
+    }
+    const hasAlpha = (trans / Math.max(1, total)) > 0.015;
+
+    const pts = [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1], [w >> 1, 0], [0, h >> 1]];
+    let r = 0, g = 0, b = 0, cnt = 0;
+    for (const [x, y] of pts) {
+      const idx = (y * w + x) * 4;
+      if (data[idx + 3] > 200) {
+        r += data[idx];
+        g += data[idx + 1];
+        b += data[idx + 2];
+        cnt++;
+      }
+    }
+    const key = cnt > 0 ? { r: Math.round(r / cnt), g: Math.round(g / cnt), b: Math.round(b / cnt) } : { r: 255, g: 255, b: 255 };
+    return { hasAlpha, key };
+  }
+
+  function getSubject(img) {
+    const w = img.naturalWidth || img.width;
+    const h = img.naturalHeight || img.height;
+    const cacheKey = `${w}_${h}_${state.removeBg}_${state.tol}_${state.feather}_${state.flood}_${state.keyColor.r}_${state.keyColor.g}_${state.keyColor.b}`;
+    if (subjectCache && subjectCacheKey === cacheKey) return subjectCache;
+
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    ctx.drawImage(img, 0, 0, w, h);
+
+    if (!state.removeBg) {
+      subjectCache = c;
+      subjectCacheKey = cacheKey;
+      return c;
+    }
+
+    const imgData = ctx.getImageData(0, 0, w, h);
+    const data = imgData.data;
+    const t = state.keyColor;
+    const maxDist = (state.tol / 100) * 442;
+    const maxDistSq = maxDist * maxDist;
+    const band = Math.max(8, state.feather * 12);
+    const outerDist = maxDist + band;
+    const outerDistSq = outerDist * outerDist;
+    const len = w * h;
+    const visited = new Uint8Array(len);
+
+    const distSq = idx => {
+      const dr = data[idx] - t.r;
+      const dg = data[idx + 1] - t.g;
+      const db = data[idx + 2] - t.b;
+      return dr * dr + dg * dg + db * db;
+    };
+
+    if (state.flood) {
+      const q = new Int32Array(len);
+      let head = 0, tail = 0;
+      const push = (x, y) => {
+        if (x < 0 || y < 0 || x >= w || y >= h) return;
+        const p = y * w + x;
+        if (visited[p]) return;
+        const idx = p * 4;
+        if (data[idx + 3] < 15 || distSq(idx) <= outerDistSq) {
+          visited[p] = 1;
+          q[tail++] = p;
+        }
+      };
+
+      for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
+      for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
+
+      while (head < tail) {
+        const p = q[head++];
+        const x = p % w;
+        const y = (p - x) / w;
+        const idx = p * 4;
+        const d2 = distSq(idx);
+        if (d2 <= maxDistSq) {
+          data[idx + 3] = 0;
+          if (x > 0) push(x - 1, y);
+          if (x < w - 1) push(x + 1, y);
+          if (y > 0) push(x, y - 1);
+          if (y < h - 1) push(x, y + 1);
+        } else if (d2 <= outerDistSq) {
+          const f = (Math.sqrt(d2) - maxDist) / band;
+          data[idx + 3] = Math.round(data[idx + 3] * Math.max(0, Math.min(1, f)));
+        }
+      }
+    } else {
+      for (let p = 0; p < len; p++) {
+        const idx = p * 4;
+        if (data[idx + 3] === 0) continue;
+        const d2 = distSq(idx);
+        if (d2 <= maxDistSq) {
+          data[idx + 3] = 0;
+        } else if (d2 <= outerDistSq) {
+          const f = (Math.sqrt(d2) - maxDist) / band;
+          data[idx + 3] = Math.round(data[idx + 3] * Math.max(0, Math.min(1, f)));
+        }
+      }
+    }
+
+    ctx.putImageData(imgData, 0, 0);
+    subjectCache = c;
+    subjectCacheKey = cacheKey;
+    return c;
+  }
+
+  function fillHoles(mask, w, h) {
+    const len = w * h;
+    const ext = new Uint8Array(len);
+    const q = new Int32Array(len);
+    let head = 0, tail = 0;
+    const push = (x, y) => {
+      const p = y * w + x;
+      if (!ext[p] && mask[p] < 128) {
+        ext[p] = 1;
+        q[tail++] = p;
+      }
+    };
+    for (let x = 0; x < w; x++) { push(x, 0); push(x, h - 1); }
+    for (let y = 0; y < h; y++) { push(0, y); push(w - 1, y); }
+    while (head < tail) {
+      const p = q[head++];
+      const x = p % w;
+      const y = (p - x) / w;
+      if (x > 0) push(x - 1, y);
+      if (x < w - 1) push(x + 1, y);
+      if (y > 0) push(x, y - 1);
+      if (y < h - 1) push(x, y + 1);
+    }
+    for (let p = 0; p < len; p++) {
+      if (!ext[p]) mask[p] = 255;
+    }
+  }
+
+  function edt2d(binary, w, h) {
+    const INF = 1e9;
+    const len = w * h;
+    const dist = new Float32Array(len);
+    for (let i = 0; i < len; i++) dist[i] = binary[i] ? 0 : INF;
+
+    const maxDim = Math.max(w, h);
+    const f = new Float32Array(maxDim);
+    const d = new Float32Array(maxDim);
+    const v = new Int32Array(maxDim);
+    const z = new Float32Array(maxDim + 1);
+
+    const dt1d = n => {
+      let k = 0;
+      v[0] = 0;
+      z[0] = -INF;
+      z[1] = INF;
+      for (let q = 1; q < n; q++) {
+        let s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+        while (s <= z[k]) {
+          k--;
+          s = ((f[q] + q * q) - (f[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]);
+        }
+        k++;
+        v[k] = q;
+        z[k] = s;
+        z[k + 1] = INF;
+      }
+      k = 0;
+      for (let q = 0; q < n; q++) {
+        while (z[k + 1] < q) k++;
+        const dx = q - v[k];
+        d[q] = dx * dx + f[v[k]];
+      }
+    };
+
+    for (let x = 0; x < w; x++) {
+      for (let y = 0; y < h; y++) f[y] = dist[y * w + x];
+      dt1d(h);
+      for (let y = 0; y < h; y++) dist[y * w + x] = d[y];
+    }
+
+    for (let y = 0; y < h; y++) {
+      const row = y * w;
+      for (let x = 0; x < w; x++) f[x] = dist[row + x];
+      dt1d(w);
+      for (let x = 0; x < w; x++) dist[row + x] = Math.sqrt(d[x]);
+    }
+
+    return dist;
+  }
+
+  function renderBand(dist, w, h, innerR, outerR, hex) {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext('2d');
+    const out = ctx.createImageData(w, h);
+    const data = out.data;
+    const rgb = hexToRgb(hex);
+    const aa = 1.4;
+
+    for (let i = 0, len = w * h; i < len; i++) {
+      const d = dist[i];
+      if (d >= innerR - aa * 0.5 && d <= outerR + aa * 0.5) {
+        let a = 1;
+        if (innerR > 0 && d < innerR + aa * 0.5) {
+          a = Math.min(a, (d - (innerR - aa * 0.5)) / aa);
+        }
+        if (d > outerR - aa * 0.5) {
+          a = Math.min(a, ((outerR + aa * 0.5) - d) / aa);
+        }
+        if (a > 0) {
+          const idx = i * 4;
+          data[idx] = rgb.r;
+          data[idx + 1] = rgb.g;
+          data[idx + 2] = rgb.b;
+          data[idx + 3] = Math.round(Math.max(0, Math.min(1, a)) * 255);
+        }
+      }
+    }
+    ctx.putImageData(out, 0, 0);
+    return c;
+  }
+
+  function renderDashed(dist, w, h, radius, hex, gap) {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const ctx = c.getContext('2d');
+    const out = ctx.createImageData(w, h);
+    const data = out.data;
+    const rgb = hexToRgb(hex);
+    const period = Math.max(8, gap * 2);
+
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const i = y * w + x;
+        const d = dist[i];
+        if (d <= radius + 0.7) {
+          if (d <= 2.2) {
+            const idx = i * 4;
+            data[idx] = rgb.r;
+            data[idx + 1] = rgb.g;
+            data[idx + 2] = rgb.b;
+            data[idx + 3] = 255;
+          } else {
+            const wave = Math.sin(((x + y) / period) * Math.PI * 2);
+            if (wave > -0.15) {
+              const idx = i * 4;
+              const edge = d > radius - 0.7 ? Math.max(0, Math.min(1, (radius + 0.7 - d) / 1.4)) : 1;
+              const dash = Math.max(0, Math.min(1, (wave + 0.15) * 4));
+              data[idx] = rgb.r;
+              data[idx + 1] = rgb.g;
+              data[idx + 2] = rgb.b;
+              data[idx + 3] = Math.round(edge * dash * 255);
+            }
+          }
+        }
+      }
+    }
+    ctx.putImageData(out, 0, 0);
+    return c;
+  }
+
+  function render(target, fullRes = false) {
+    if (!state.img) return;
+
+    if (state.comparing && !fullRes) {
+      const w = state.img.naturalWidth || state.img.width;
+      const h = state.img.naturalHeight || state.img.height;
+      target.width = w;
+      target.height = h;
+      target.getContext('2d').drawImage(state.img, 0, 0, w, h);
+      return;
+    }
+
+    const subj = getSubject(state.img);
+    const sw = subj.width;
+    const sh = subj.height;
+    const maxDim = 1400;
+    const scale = (!fullRes && Math.max(sw, sh) > maxDim) ? (maxDim / Math.max(sw, sh)) : 1;
+    const w = Math.round(sw * scale);
+    const h = Math.round(sh * scale);
+
+    const b1 = Math.round(state.thickness * scale);
+    const gap = state.style === 'double' ? Math.round(state.innerGap * scale) : 0;
+    const b2 = state.style === 'double' ? Math.round(state.outerWidth * scale) : 0;
+    const sPad = state.shadow ? Math.round((state.blur * 2 + Math.max(Math.abs(state.offX), Math.abs(state.offY))) * scale) : 0;
+    const pad = b1 + gap + b2 + sPad + 14;
+
+    const cw = w + pad * 2;
+    const ch = h + pad * 2;
+
+    const work = document.createElement('canvas');
+    work.width = cw;
+    work.height = ch;
+    const wCtx = work.getContext('2d', { willReadFrequently: true });
+    wCtx.drawImage(subj, pad, pad, w, h);
+
+    const raw = wCtx.getImageData(0, 0, cw, ch).data;
+    const mask = new Uint8Array(cw * ch);
+    for (let i = 0, len = cw * ch; i < len; i++) {
+      mask[i] = raw[i * 4 + 3] > 64 ? 255 : 0;
+    }
+
+    if (state.fillHoles) fillHoles(mask, cw, ch);
+
+    let dist = edt2d(mask, cw, ch);
+
+    const sRad = Math.round((state.smooth / 100) * Math.max(4, b1 * 0.65));
+    if (sRad > 1 && b1 > 0) {
+      const dil = new Uint8Array(cw * ch);
+      const exp = b1 + sRad;
+      for (let i = 0, len = cw * ch; i < len; i++) dil[i] = dist[i] <= exp ? 0 : 1;
+      const inDist = edt2d(dil, cw, ch);
+      const sm = new Uint8Array(cw * ch);
+      for (let i = 0, len = cw * ch; i < len; i++) sm[i] = inDist[i] >= sRad ? 1 : 0;
+      dist = edt2d(sm, cw, ch);
+    }
+
+    target.width = cw;
+    target.height = ch;
+    const ctx = target.getContext('2d');
+    ctx.clearRect(0, 0, cw, ch);
+
+    const comp = document.createElement('canvas');
+    comp.width = cw;
+    comp.height = ch;
+    const cCtx = comp.getContext('2d');
+
+    if (state.style === 'double' && b2 > 0) {
+      const innerStart = b1 + gap;
+      const outerEnd = innerStart + b2;
+      cCtx.drawImage(renderBand(dist, cw, ch, innerStart, outerEnd, state.outerColor), 0, 0);
+    }
+
+    if (b1 > 0 && !state.cutoutMode) {
+      if (state.style === 'dashed') {
+        cCtx.drawImage(renderDashed(dist, cw, ch, b1, state.color, Math.max(4, Math.round(state.dashGap * scale))), 0, 0);
+      } else {
+        cCtx.drawImage(renderBand(dist, cw, ch, 0, b1, state.color), 0, 0);
+      }
+    }
+
+    cCtx.drawImage(subj, pad, pad, w, h);
+
+    ctx.save();
+    if (state.shadow && state.opac > 0) {
+      ctx.shadowColor = `rgba(0, 0, 0, ${state.opac / 100})`;
+      ctx.shadowBlur = Math.round(state.blur * scale);
+      ctx.shadowOffsetX = Math.round(state.offX * scale);
+      ctx.shadowOffsetY = Math.round(state.offY * scale);
+    }
+    ctx.drawImage(comp, 0, 0);
+    ctx.restore();
+  }
+
+  function update() {
+    if (!state.img) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      requestAnimationFrame(() => {
+        render(ui.canvas, false);
+        applyTransform();
+      });
+    }, 12);
+  }
+
+  function applyTransform() {
+    ui.canvas.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.zoom})`;
+    ui.zoomText.textContent = `${Math.round(state.zoom * 100)}%`;
+  }
+
+  function fitView() {
+    if (!ui.canvas.width || !ui.canvas.height) return;
+    const r = ui.viewport.getBoundingClientRect();
+    const aw = Math.max(80, r.width - 40);
+    const ah = Math.max(80, r.height - 76);
+    state.zoom = Math.min(1, Math.min(aw / ui.canvas.width, ah / ui.canvas.height));
+    state.panX = 0;
+    state.panY = -10;
+    applyTransform();
+  }
+
+  function loadImg(img, filename) {
+    state.img = img;
+    state.name = (filename || 'outliner').replace(/\.[^/.]+$/, '');
+    subjectCache = null;
+    subjectCacheKey = '';
+
+    const { hasAlpha, key } = analyzeImage(img);
+    state.keyColor = key;
+    ui.inpKeyColor.value = rgbToHex(key.r, key.g, key.b);
+
+    state.removeBg = !hasAlpha;
+    ui.chkRemoveBg.checked = state.removeBg;
+    ui.bgOpts.classList.toggle('opacity-40', !state.removeBg);
+    ui.bgOpts.classList.toggle('pointer-events-none', !state.removeBg);
+
+    ui.dropzone.classList.add('hidden');
+    ui.toolbar.classList.remove('hidden');
+
+    render(ui.canvas, false);
+    fitView();
+  }
+
+  function readFile(file) {
+    if (!file || !file.type.startsWith('image/')) return;
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => loadImg(img, file.name);
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function loadSample() {
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+      <path d="M200 32 L245 132 L354 144 L272 216 L296 324 L200 266 L104 324 L128 216 L46 144 L155 132 Z" fill="#f4f4f5"/>
+      <circle cx="172" cy="180" r="13" fill="#0a0a0a"/>
+      <circle cx="228" cy="180" r="13" fill="#0a0a0a"/>
+      <path d="M180 212 Q200 230 220 212" stroke="#0a0a0a" stroke-width="7" stroke-linecap="round" fill="none"/>
+    </svg>`;
+    const img = new Image();
+    img.onload = () => loadImg(img, 'sample');
+    img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  document.querySelectorAll('.style-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      state.style = btn.dataset.style;
+      document.querySelectorAll('.style-opt').forEach(b => {
+        const active = b.dataset.style === state.style;
+        b.classList.toggle('bg-zinc-800', active);
+        b.classList.toggle('text-white', active);
+        b.classList.toggle('font-medium', active);
+        b.classList.toggle('text-zinc-400', !active);
+      });
+      ui.doubleOpts.classList.toggle('hidden', state.style !== 'double');
+      ui.dashOpts.classList.toggle('hidden', state.style !== 'dashed');
+      update();
+    });
+  });
+
+  document.querySelectorAll('.swatch').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const val = btn.dataset.swatch;
+      if (val === 'cutout') {
+        state.cutoutMode = true;
+      } else {
+        state.cutoutMode = false;
+        state.color = val;
+        ui.inpColor.value = val;
+        ui.inpHex.value = val;
+      }
+      document.querySelectorAll('.swatch').forEach(b => {
+        b.classList.toggle('border-white', b === btn);
+        b.classList.toggle('border-zinc-700', b !== btn);
+      });
+      update();
+    });
+  });
+
+  document.querySelectorAll('.bg-opt').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const bg = btn.dataset.bg;
+      ui.viewport.classList.remove('grid-dark', 'grid-light', 'bg-[#0a0a0a]', 'bg-white');
+      if (bg === 'grid-dark') ui.viewport.classList.add('grid-dark');
+      if (bg === 'grid-light') ui.viewport.classList.add('grid-light');
+      if (bg === 'solid-dark') ui.viewport.classList.add('bg-[#0a0a0a]');
+      if (bg === 'solid-light') ui.viewport.classList.add('bg-white');
+      document.querySelectorAll('.bg-opt').forEach(b => {
+        b.classList.toggle('border-white', b === btn);
+        b.classList.toggle('border-zinc-700', b !== btn);
+      });
+    });
+  });
+
+  ui.inpThickness.addEventListener('input', e => {
+    state.thickness = Number(e.target.value);
+    ui.valThickness.textContent = `${state.thickness}px`;
+    update();
+  });
+
+  ui.inpSmooth.addEventListener('input', e => {
+    state.smooth = Number(e.target.value);
+    ui.valSmooth.textContent = `${state.smooth}%`;
+    update();
+  });
+
+  ui.inpColor.addEventListener('input', e => {
+    state.cutoutMode = false;
+    state.color = e.target.value;
+    ui.inpHex.value = state.color;
+    update();
+  });
+
+  ui.inpHex.addEventListener('input', e => {
+    const v = e.target.value.trim();
+    if (/^#[0-9a-fA-F]{6}$/.test(v)) {
+      state.cutoutMode = false;
+      state.color = v;
+      ui.inpColor.value = v;
+      update();
+    }
+  });
+
+  ui.inpInnerGap.addEventListener('input', e => {
+    state.innerGap = Number(e.target.value);
+    ui.valInnerGap.textContent = `${state.innerGap}px`;
+    update();
+  });
+
+  ui.inpOuterWidth.addEventListener('input', e => {
+    state.outerWidth = Number(e.target.value);
+    ui.valOuterWidth.textContent = `${state.outerWidth}px`;
+    update();
+  });
+
+  ui.inpOuterColor.addEventListener('input', e => {
+    state.outerColor = e.target.value;
+    update();
+  });
+
+  ui.inpDashGap.addEventListener('input', e => {
+    state.dashGap = Number(e.target.value);
+    ui.valDashGap.textContent = `${state.dashGap}px`;
+    update();
+  });
+
+  ui.chkFillHoles.addEventListener('change', e => {
+    state.fillHoles = e.target.checked;
+    update();
+  });
+
+  ui.chkRemoveBg.addEventListener('change', e => {
+    state.removeBg = e.target.checked;
+    ui.bgOpts.classList.toggle('opacity-40', !state.removeBg);
+    ui.bgOpts.classList.toggle('pointer-events-none', !state.removeBg);
+    update();
+  });
+
+  ui.inpTol.addEventListener('input', e => {
+    state.tol = Number(e.target.value);
+    ui.valTol.textContent = `${state.tol}%`;
+    update();
+  });
+
+  ui.inpFeather.addEventListener('input', e => {
+    state.feather = Number(e.target.value);
+    ui.valFeather.textContent = `${state.feather}px`;
+    update();
+  });
+
+  ui.inpKeyColor.addEventListener('input', e => {
+    state.keyColor = hexToRgb(e.target.value);
+    update();
+  });
+
+  ui.btnAutoKey.addEventListener('click', () => {
+    if (!state.img) return;
+    const { key } = analyzeImage(state.img);
+    state.keyColor = key;
+    ui.inpKeyColor.value = rgbToHex(key.r, key.g, key.b);
+    update();
+  });
+
+  ui.chkFlood.addEventListener('change', e => {
+    state.flood = e.target.checked;
+    update();
+  });
+
+  ui.chkShadow.addEventListener('change', e => {
+    state.shadow = e.target.checked;
+    ui.shadowOpts.classList.toggle('opacity-40', !state.shadow);
+    ui.shadowOpts.classList.toggle('pointer-events-none', !state.shadow);
+    update();
+  });
+
+  ui.inpBlur.addEventListener('input', e => {
+    state.blur = Number(e.target.value);
+    ui.valBlur.textContent = `${state.blur}px`;
+    update();
+  });
+
+  ui.inpOffX.addEventListener('input', e => {
+    state.offX = Number(e.target.value);
+    ui.valOffX.textContent = `${state.offX}`;
+    update();
+  });
+
+  ui.inpOffY.addEventListener('input', e => {
+    state.offY = Number(e.target.value);
+    ui.valOffY.textContent = `${state.offY}`;
+    update();
+  });
+
+  ui.inpOpac.addEventListener('input', e => {
+    state.opac = Number(e.target.value);
+    ui.valOpac.textContent = `${state.opac}%`;
+    update();
+  });
+
+  ui.btnUpload.addEventListener('click', () => ui.fileInput.click());
+  ui.btnChoose.addEventListener('click', e => { e.stopPropagation(); ui.fileInput.click(); });
+  ui.dropzone.addEventListener('click', () => ui.fileInput.click());
+  ui.btnSample.addEventListener('click', e => { e.stopPropagation(); loadSample(); });
+  ui.fileInput.addEventListener('change', e => {
+    if (e.target.files && e.target.files[0]) {
+      readFile(e.target.files[0]);
+      e.target.value = '';
+    }
+  });
+
+  ['dragenter', 'dragover'].forEach(ev => {
+    ui.workspace.addEventListener(ev, e => { e.preventDefault(); ui.dragMask.classList.remove('hidden'); });
+  });
+  ['dragleave', 'drop'].forEach(ev => {
+    ui.workspace.addEventListener(ev, e => { e.preventDefault(); ui.dragMask.classList.add('hidden'); });
+  });
+  ui.workspace.addEventListener('drop', e => {
+    if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]) {
+      readFile(e.dataTransfer.files[0]);
+    }
+  });
+
+  window.addEventListener('paste', e => {
+    const items = e.clipboardData && e.clipboardData.items;
+    if (!items) return;
+    for (const item of items) {
+      if (item.type.startsWith('image/')) {
+        readFile(item.getAsFile());
+        break;
+      }
+    }
+  });
+
+  let panning = false, sx = 0, sy = 0;
+  ui.viewport.addEventListener('pointerdown', e => {
+    if (!state.img || e.target.closest('#toolbar')) return;
+    panning = true;
+    sx = e.clientX - state.panX;
+    sy = e.clientY - state.panY;
+    ui.viewport.setPointerCapture(e.pointerId);
+  });
+  ui.viewport.addEventListener('pointermove', e => {
+    if (!panning) return;
+    state.panX = e.clientX - sx;
+    state.panY = e.clientY - sy;
+    applyTransform();
+  });
+  ui.viewport.addEventListener('pointerup', e => {
+    if (!panning) return;
+    panning = false;
+    ui.viewport.releasePointerCapture(e.pointerId);
+  });
+  ui.viewport.addEventListener('wheel', e => {
+    if (!state.img) return;
+    e.preventDefault();
+    state.zoom = Math.max(0.1, Math.min(4, state.zoom * (e.deltaY < 0 ? 1.1 : 0.9)));
+    applyTransform();
+  }, { passive: false });
+
+  ui.btnZoomIn.addEventListener('click', () => { state.zoom = Math.min(4, state.zoom * 1.2); applyTransform(); });
+  ui.btnZoomOut.addEventListener('click', () => { state.zoom = Math.max(0.1, state.zoom / 1.2); applyTransform(); });
+  ui.btnFit.addEventListener('click', fitView);
+
+  const startCompare = () => {
+    if (!state.img) return;
+    state.comparing = true;
+    ui.btnCompare.classList.add('bg-white', 'text-black');
+    render(ui.canvas, false);
+    fitView();
+  };
+  const endCompare = () => {
+    if (!state.comparing) return;
+    state.comparing = false;
+    ui.btnCompare.classList.remove('bg-white', 'text-black');
+    render(ui.canvas, false);
+    fitView();
+  };
+  ui.btnCompare.addEventListener('pointerdown', startCompare);
+  ui.btnCompare.addEventListener('pointerup', endCompare);
+  ui.btnCompare.addEventListener('pointerleave', endCompare);
+
+  ui.btnReset.addEventListener('click', () => {
+    state.thickness = 16;
+    state.smooth = 60;
+    state.style = 'solid';
+    state.color = '#ffffff';
+    state.cutoutMode = false;
+    state.innerGap = 4;
+    state.outerWidth = 6;
+    state.outerColor = '#18181b';
+    state.dashGap = 12;
+    state.fillHoles = true;
+    state.tol = 26;
+    state.feather = 2;
+    state.flood = true;
+    state.shadow = true;
+    state.blur = 16;
+    state.offX = 0;
+    state.offY = 6;
+    state.opac = 35;
+
+    ui.inpThickness.value = 16; ui.valThickness.textContent = '16px';
+    ui.inpSmooth.value = 60; ui.valSmooth.textContent = '60%';
+    ui.inpColor.value = '#ffffff'; ui.inpHex.value = '#ffffff';
+    ui.inpInnerGap.value = 4; ui.valInnerGap.textContent = '4px';
+    ui.inpOuterWidth.value = 6; ui.valOuterWidth.textContent = '6px';
+    ui.inpOuterColor.value = '#18181b';
+    ui.inpDashGap.value = 12; ui.valDashGap.textContent = '12px';
+    ui.chkFillHoles.checked = true;
+    ui.inpTol.value = 26; ui.valTol.textContent = '26%';
+    ui.inpFeather.value = 2; ui.valFeather.textContent = '2px';
+    ui.chkFlood.checked = true;
+    ui.chkShadow.checked = true;
+    ui.shadowOpts.classList.remove('opacity-40', 'pointer-events-none');
+    ui.inpBlur.value = 16; ui.valBlur.textContent = '16px';
+    ui.inpOffX.value = 0; ui.valOffX.textContent = '0';
+    ui.inpOffY.value = 6; ui.valOffY.textContent = '6';
+    ui.inpOpac.value = 35; ui.valOpac.textContent = '35%';
+
+    document.querySelectorAll('.style-opt').forEach(b => {
+      const active = b.dataset.style === 'solid';
+      b.classList.toggle('bg-zinc-800', active);
+      b.classList.toggle('text-white', active);
+      b.classList.toggle('font-medium', active);
+      b.classList.toggle('text-zinc-400', !active);
+    });
+    ui.doubleOpts.classList.add('hidden');
+    ui.dashOpts.classList.add('hidden');
+    update();
+  });
+
+  ui.btnExport.addEventListener('click', () => {
+    if (!state.img) return;
+    const out = document.createElement('canvas');
+    render(out, true);
+    out.toBlob(blob => {
+      if (!blob) return;
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.download = `${state.name}-outlined.png`;
+      a.href = url;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }, 'image/png');
+  });
+
+  window.addEventListener('resize', () => {
+    if (state.img) fitView();
+  });
+})();
+</script>
+</body>
+</html>
