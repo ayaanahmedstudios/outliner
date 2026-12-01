@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>outliner</title>
+<title>Outliner</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -16,20 +16,20 @@
   }
 
   body {
-    background-color: #0a0a0a;
+    background-color: #09090b;
     color: #f4f4f5;
-    overflow-x: hidden;
+    overflow: hidden;
   }
 
   .grid-dark {
-    background-color: #121212;
+    background-color: #111113;
     background-image:
-      linear-gradient(45deg, #1c1c1c 25%, transparent 25%),
-      linear-gradient(-45deg, #1c1c1c 25%, transparent 25%),
-      linear-gradient(45deg, transparent 75%, #1c1c1c 75%),
-      linear-gradient(-45deg, transparent 75%, #1c1c1c 75%);
-    background-size: 16px 16px;
-    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+      linear-gradient(45deg, #19191d 25%, transparent 25%),
+      linear-gradient(-45deg, #19191d 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #19191d 75%),
+      linear-gradient(-45deg, transparent 75%, #19191d 75%);
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0;
   }
 
   .grid-light {
@@ -39,18 +39,23 @@
       linear-gradient(-45deg, #e4e4e7 25%, transparent 25%),
       linear-gradient(45deg, transparent 75%, #e4e4e7 75%),
       linear-gradient(-45deg, transparent 75%, #e4e4e7 75%);
-    background-size: 16px 16px;
-    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+    background-size: 20px 20px;
+    background-position: 0 0, 0 10px, 10px -10px, -10px 0;
   }
 
   input[type="range"] {
     -webkit-appearance: none;
     appearance: none;
     width: 100%;
-    height: 4px;
+    height: 5px;
     background: #27272a;
     border-radius: 999px;
     outline: none;
+    transition: background 0.15s ease;
+  }
+
+  input[type="range"]:hover {
+    background: #3f3f46;
   }
 
   input[type="range"]::-webkit-slider-thumb {
@@ -61,8 +66,13 @@
     border-radius: 50%;
     background: #ffffff;
     cursor: pointer;
-    border: 1.5px solid #0a0a0a;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+    border: 2px solid #09090b;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
+    transition: transform 0.1s ease;
+  }
+
+  input[type="range"]::-webkit-slider-thumb:active {
+    transform: scale(1.15);
   }
 
   input[type="range"]::-moz-range-thumb {
@@ -71,7 +81,8 @@
     border-radius: 50%;
     background: #ffffff;
     cursor: pointer;
-    border: 1.5px solid #0a0a0a;
+    border: 2px solid #09090b;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
   }
 
   input[type="color"] {
@@ -87,12 +98,12 @@
   }
 
   input[type="color"]::-webkit-color-swatch {
-    border: 1px solid #27272a;
+    border: 1px solid #3f3f46;
     border-radius: 6px;
   }
 
   .thin-scroll::-webkit-scrollbar {
-    width: 4px;
+    width: 5px;
   }
 
   .thin-scroll::-webkit-scrollbar-track {
@@ -105,224 +116,244 @@
   }
 </style>
 </head>
-<body class="h-screen flex flex-col bg-[#0a0a0a] text-zinc-100 select-none overflow-hidden">
+<body class="h-[100dvh] flex flex-col bg-[#09090b] text-zinc-100 select-none overflow-hidden">
 
-  <header class="h-12 border-b border-zinc-800/80 px-4 flex items-center justify-between shrink-0">
-    <span class="text-sm font-medium tracking-tight lowercase text-zinc-100">outliner</span>
-    <div class="flex items-center gap-2">
-      <button id="btnUpload" type="button" class="px-2.5 py-1 rounded-md text-xs text-zinc-300 hover:text-white hover:bg-zinc-900 border border-zinc-800 transition">
-        upload
+  <header class="h-14 border-b border-zinc-800/80 px-4 sm:px-6 flex items-center justify-between shrink-0 bg-[#09090b]">
+    <h1 class="text-base font-semibold tracking-tight text-white">Outliner</h1>
+    <div class="flex items-center gap-2 sm:gap-2.5">
+      <button id="btnReplace" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-300 hover:text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 transition">
+        Replace Image
       </button>
-      <button id="btnReset" type="button" class="px-2.5 py-1 rounded-md text-xs text-zinc-400 hover:text-zinc-200 hover:bg-zinc-900 transition">
-        reset
+      <button id="btnCompare" type="button" class="hidden sm:inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-medium text-zinc-300 hover:text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 transition">
+        Before / After
       </button>
-      <button id="btnExport" type="button" class="px-3 py-1 rounded-md text-xs font-medium bg-white text-black hover:bg-zinc-200 transition">
-        export png
+      <button id="btnDownload" type="button" class="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-white text-zinc-950 hover:bg-zinc-200 transition shadow-sm">
+        Download PNG
       </button>
     </div>
   </header>
 
   <main class="flex-1 flex flex-col lg:flex-row overflow-hidden">
 
-    <section id="workspace" class="relative flex-1 min-h-[44vh] lg:min-h-0 flex flex-col overflow-hidden">
+    <section id="workspace" class="relative flex-1 min-h-[42dvh] lg:min-h-0 flex flex-col overflow-hidden">
       <div id="viewport" class="relative flex-1 w-full h-full flex items-center justify-center grid-dark overflow-hidden cursor-grab active:cursor-grabbing touch-none">
-        <canvas id="canvas" class="max-w-none pointer-events-none"></canvas>
+        <canvas id="canvas" class="max-w-none pointer-events-none will-change-transform"></canvas>
 
-        <div id="dropzone" class="absolute inset-4 sm:inset-8 rounded-xl border border-dashed border-zinc-800 hover:border-zinc-600 bg-[#0a0a0a]/90 flex flex-col items-center justify-center p-6 text-center cursor-pointer transition z-10">
-          <p class="text-sm font-medium text-zinc-200 mb-1">drop image, paste, or select file</p>
-          <p class="text-xs text-zinc-500 mb-4">png, jpeg, webp, gif, svg</p>
+        <div id="eyedropperBanner" class="hidden absolute top-3 left-1/2 -translate-x-1/2 px-3 py-1.5 rounded-full bg-zinc-900/95 border border-zinc-700 text-xs text-zinc-200 shadow-lg z-20 flex items-center gap-2">
+          <span>Tap image to sample background color</span>
+          <button id="btnCancelPick" type="button" class="text-zinc-400 hover:text-white font-medium">Cancel</button>
+        </div>
+
+        <div id="dropzone" class="absolute inset-4 sm:inset-8 rounded-2xl border border-dashed border-zinc-800 hover:border-zinc-600 bg-[#09090b]/90 backdrop-blur-sm flex flex-col items-center justify-center p-6 text-center cursor-pointer transition z-10">
+          <p class="text-sm sm:text-base font-medium text-zinc-100 mb-1.5">Drop an image here, paste from clipboard, or browse</p>
+          <p class="text-xs text-zinc-500 mb-5">Supports PNG, JPEG, WebP, and SVG</p>
           <div class="flex items-center gap-3">
-            <button id="btnChoose" type="button" class="px-3.5 py-1.5 rounded-md text-xs font-medium bg-white text-black hover:bg-zinc-200 transition">
-              choose file
+            <button id="btnChoose" type="button" class="px-4 py-2 rounded-lg text-xs font-medium bg-white text-zinc-950 hover:bg-zinc-200 transition shadow-sm">
+              Choose Image
             </button>
-            <button id="btnSample" type="button" class="px-3 py-1.5 rounded-md text-xs text-zinc-400 hover:text-zinc-200 border border-zinc-800 transition">
-              try sample
+            <button id="btnSample" type="button" class="px-3.5 py-2 rounded-lg text-xs font-medium text-zinc-300 hover:text-white bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 transition">
+              Try Sample
             </button>
           </div>
         </div>
 
-        <div id="dragMask" class="hidden absolute inset-3 rounded-xl border border-white/40 bg-black/70 z-20 flex items-center justify-center pointer-events-none">
-          <span class="text-xs font-medium text-white">release to load</span>
+        <div id="dragMask" class="hidden absolute inset-3 rounded-2xl border-2 border-white/50 bg-zinc-950/80 backdrop-blur-sm z-20 flex items-center justify-center pointer-events-none">
+          <span class="text-sm font-medium text-white">Drop image to open</span>
         </div>
 
-        <div id="toolbar" class="hidden absolute bottom-3 left-1/2 -translate-x-1/2 px-2 py-1 rounded-lg bg-[#0a0a0a]/90 border border-zinc-800 flex items-center gap-1.5 z-10">
-          <button id="btnZoomOut" type="button" class="px-2 py-0.5 text-xs text-zinc-400 hover:text-white">-</button>
+        <div id="toolbar" class="hidden absolute bottom-3.5 left-1/2 -translate-x-1/2 px-2.5 py-1.5 rounded-xl bg-zinc-950/90 backdrop-blur-md border border-zinc-800/90 shadow-xl flex items-center gap-1.5 sm:gap-2 z-10">
+          <button id="btnZoomOut" type="button" class="w-6 h-6 flex items-center justify-center rounded-md text-xs text-zinc-400 hover:text-white hover:bg-zinc-800 transition">-</button>
           <span id="zoomText" class="text-[11px] font-mono text-zinc-300 min-w-[38px] text-center">100%</span>
-          <button id="btnZoomIn" type="button" class="px-2 py-0.5 text-xs text-zinc-400 hover:text-white">+</button>
-          <button id="btnFit" type="button" class="px-1.5 py-0.5 text-[11px] text-zinc-400 hover:text-white">fit</button>
-          <div class="w-px h-3.5 bg-zinc-800"></div>
-          <button id="btnCompare" type="button" class="px-2 py-0.5 rounded text-[11px] text-zinc-300 hover:text-white hover:bg-zinc-800 transition">
-            compare
+          <button id="btnZoomIn" type="button" class="w-6 h-6 flex items-center justify-center rounded-md text-xs text-zinc-400 hover:text-white hover:bg-zinc-800 transition">+</button>
+          <button id="btnResetView" type="button" class="px-2 py-1 rounded-md text-[11px] font-medium text-zinc-300 hover:text-white hover:bg-zinc-800 transition">Reset View</button>
+          <div class="w-px h-4 bg-zinc-800"></div>
+          <button id="btnCompareFloat" type="button" class="px-2 py-1 rounded-md text-[11px] font-medium text-zinc-300 hover:text-white hover:bg-zinc-800 transition">
+            Compare
           </button>
-          <div class="w-px h-3.5 bg-zinc-800"></div>
-          <div class="flex items-center gap-1 px-0.5">
-            <button type="button" data-bg="grid-dark" class="bg-opt w-3.5 h-3.5 rounded-sm grid-dark border border-white"></button>
-            <button type="button" data-bg="grid-light" class="bg-opt w-3.5 h-3.5 rounded-sm grid-light border border-zinc-700"></button>
-            <button type="button" data-bg="solid-dark" class="bg-opt w-3.5 h-3.5 rounded-sm bg-[#0a0a0a] border border-zinc-700"></button>
-            <button type="button" data-bg="solid-light" class="bg-opt w-3.5 h-3.5 rounded-sm bg-white border border-zinc-700"></button>
+          <div class="w-px h-4 bg-zinc-800"></div>
+          <div class="flex items-center gap-1.5 px-1">
+            <button type="button" data-bg="grid-dark" aria-label="Dark Grid" class="bg-opt w-4 h-4 rounded-full grid-dark border-2 border-white transition"></button>
+            <button type="button" data-bg="grid-light" aria-label="Light Grid" class="bg-opt w-4 h-4 rounded-full grid-light border border-zinc-600 transition"></button>
+            <button type="button" data-bg="solid-dark" aria-label="Dark Solid" class="bg-opt w-4 h-4 rounded-full bg-[#09090b] border border-zinc-600 transition"></button>
+            <button type="button" data-bg="solid-light" aria-label="White Solid" class="bg-opt w-4 h-4 rounded-full bg-white border border-zinc-600 transition"></button>
           </div>
         </div>
       </div>
     </section>
 
-    <aside class="w-full lg:w-[320px] xl:w-[340px] border-t lg:border-t-0 lg:border-l border-zinc-800/80 bg-[#0a0a0a] flex-1 lg:flex-initial overflow-y-auto thin-scroll p-4 space-y-5">
+    <aside class="w-full lg:w-[340px] xl:w-[360px] border-t lg:border-t-0 lg:border-l border-zinc-800/80 bg-[#09090b] flex-1 lg:flex-initial overflow-y-auto thin-scroll p-4 sm:p-5 space-y-6">
 
-      <div class="space-y-3.5">
-        <div class="space-y-1.5">
-          <div class="flex items-center justify-between text-xs">
-            <span class="text-zinc-300">thickness</span>
-            <span id="valThickness" class="font-mono text-zinc-400">16px</span>
-          </div>
-          <input id="inpThickness" type="range" min="0" max="100" value="16">
+      <div class="space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Outline</h2>
+          <button id="btnResetSettings" type="button" class="text-[11px] font-medium text-zinc-400 hover:text-white transition">Reset Defaults</button>
         </div>
 
-        <div class="space-y-1.5">
+        <div class="space-y-2">
           <div class="flex items-center justify-between text-xs">
-            <span class="text-zinc-300">smoothing</span>
+            <span class="font-medium text-zinc-200">Thickness</span>
+            <span id="valThickness" class="font-mono text-zinc-400">16px</span>
+          </div>
+          <input id="inpThickness" type="range" min="0" max="80" value="16">
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-medium text-zinc-200">Corner Smoothing</span>
             <span id="valSmooth" class="font-mono text-zinc-400">60%</span>
           </div>
           <input id="inpSmooth" type="range" min="0" max="100" value="60">
         </div>
 
-        <div class="space-y-1.5">
-          <span class="text-xs text-zinc-300 block">style</span>
-          <div class="grid grid-cols-3 gap-1 p-0.5 rounded-lg bg-zinc-900 border border-zinc-800/80">
-            <button type="button" data-style="solid" class="style-opt py-1 rounded-md text-xs font-medium bg-zinc-800 text-white">solid</button>
-            <button type="button" data-style="double" class="style-opt py-1 rounded-md text-xs text-zinc-400 hover:text-zinc-200">double</button>
-            <button type="button" data-style="dashed" class="style-opt py-1 rounded-md text-xs text-zinc-400 hover:text-zinc-200">dashed</button>
+        <div class="space-y-2">
+          <span class="text-xs font-medium text-zinc-200 block">Style</span>
+          <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-zinc-900 border border-zinc-800/80">
+            <button type="button" data-style="solid" class="style-opt py-1.5 rounded-lg text-xs font-medium bg-zinc-800 text-white shadow-sm transition">Solid</button>
+            <button type="button" data-style="double" class="style-opt py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-200 transition">Double</button>
+            <button type="button" data-style="dashed" class="style-opt py-1.5 rounded-lg text-xs font-medium text-zinc-400 hover:text-zinc-200 transition">Dashed</button>
           </div>
         </div>
 
-        <div class="space-y-2">
+        <div class="space-y-2.5">
           <div class="flex items-center justify-between text-xs">
-            <span class="text-zinc-300">color</span>
-            <div class="flex items-center gap-1.5">
-              <input id="inpHex" type="text" value="#ffffff" maxlength="7" class="w-16 px-1.5 py-0.5 rounded bg-zinc-900 border border-zinc-800 text-[11px] font-mono text-zinc-200 uppercase focus:outline-none focus:border-zinc-600">
-              <input id="inpColor" type="color" value="#ffffff" class="w-6 h-6 rounded">
+            <span class="font-medium text-zinc-200">Color</span>
+            <div class="flex items-center gap-2">
+              <input id="inpHex" type="text" value="#FFFFFF" maxlength="7" class="w-20 px-2 py-1 rounded-md bg-zinc-900 border border-zinc-800 text-xs font-mono text-zinc-200 uppercase focus:outline-none focus:border-zinc-600">
+              <input id="inpColor" type="color" value="#ffffff" class="w-7 h-7 rounded-md">
             </div>
           </div>
-          <div class="flex items-center gap-1.5">
-            <button type="button" data-swatch="#ffffff" class="swatch w-5 h-5 rounded-full bg-white border border-white"></button>
-            <button type="button" data-swatch="#0a0a0a" class="swatch w-5 h-5 rounded-full bg-[#0a0a0a] border border-zinc-700"></button>
-            <button type="button" data-swatch="cutout" title="cutout gap" class="swatch w-5 h-5 rounded-full grid-dark border border-zinc-700"></button>
-            <button type="button" data-swatch="#facc15" class="swatch w-5 h-5 rounded-full bg-yellow-400 border border-zinc-700"></button>
-            <button type="button" data-swatch="#f43f5e" class="swatch w-5 h-5 rounded-full bg-rose-500 border border-zinc-700"></button>
-            <button type="button" data-swatch="#38bdf8" class="swatch w-5 h-5 rounded-full bg-sky-400 border border-zinc-700"></button>
-            <button type="button" data-swatch="#4ade80" class="swatch w-5 h-5 rounded-full bg-green-400 border border-zinc-700"></button>
+          <div class="flex items-center gap-2 pt-0.5">
+            <button type="button" data-swatch="#ffffff" title="White" class="swatch w-6 h-6 rounded-full bg-white border-2 border-white transition"></button>
+            <button type="button" data-swatch="#09090b" title="Black" class="swatch w-6 h-6 rounded-full bg-[#09090b] border border-zinc-700 transition"></button>
+            <button type="button" data-swatch="#facc15" title="Yellow" class="swatch w-6 h-6 rounded-full bg-yellow-400 border border-zinc-700 transition"></button>
+            <button type="button" data-swatch="#fb7185" title="Coral" class="swatch w-6 h-6 rounded-full bg-rose-400 border border-zinc-700 transition"></button>
+            <button type="button" data-swatch="#38bdf8" title="Sky" class="swatch w-6 h-6 rounded-full bg-sky-400 border border-zinc-700 transition"></button>
+            <button type="button" data-swatch="#4ade80" title="Mint" class="swatch w-6 h-6 rounded-full bg-green-400 border border-zinc-700 transition"></button>
+            <button type="button" data-swatch="cutout" title="Transparent Gap" class="swatch w-6 h-6 rounded-full grid-dark border border-zinc-700 transition"></button>
           </div>
         </div>
 
-        <div id="doubleOpts" class="hidden space-y-3 pt-2 border-t border-zinc-800/70">
-          <div class="space-y-1.5">
+        <div id="doubleOpts" class="hidden space-y-3.5 pt-3 border-t border-zinc-800/70">
+          <div class="space-y-2">
             <div class="flex items-center justify-between text-xs">
-              <span class="text-zinc-400">inner gap</span>
+              <span class="text-zinc-300">Inner Gap</span>
               <span id="valInnerGap" class="font-mono text-zinc-400">4px</span>
             </div>
             <input id="inpInnerGap" type="range" min="0" max="24" value="4">
           </div>
-          <div class="space-y-1.5">
+          <div class="space-y-2">
             <div class="flex items-center justify-between text-xs">
-              <span class="text-zinc-400">outer rim</span>
+              <span class="text-zinc-300">Outer Rim</span>
               <span id="valOuterWidth" class="font-mono text-zinc-400">6px</span>
             </div>
             <input id="inpOuterWidth" type="range" min="1" max="36" value="6">
           </div>
           <div class="flex items-center justify-between text-xs">
-            <span class="text-zinc-400">rim color</span>
-            <input id="inpOuterColor" type="color" value="#18181b" class="w-6 h-6 rounded">
+            <span class="text-zinc-300">Rim Color</span>
+            <input id="inpOuterColor" type="color" value="#18181b" class="w-7 h-7 rounded-md">
           </div>
         </div>
 
-        <div id="dashOpts" class="hidden space-y-1.5 pt-2 border-t border-zinc-800/70">
+        <div id="dashOpts" class="hidden space-y-2 pt-3 border-t border-zinc-800/70">
           <div class="flex items-center justify-between text-xs">
-            <span class="text-zinc-400">dash spacing</span>
+            <span class="text-zinc-300">Dash Spacing</span>
             <span id="valDashGap" class="font-mono text-zinc-400">12px</span>
           </div>
           <input id="inpDashGap" type="range" min="4" max="36" value="12">
         </div>
 
-        <label class="flex items-center justify-between text-xs text-zinc-300 pt-1 cursor-pointer">
-          <span>fill interior holes</span>
-          <input id="chkFillHoles" type="checkbox" checked class="accent-white w-3.5 h-3.5 rounded">
+        <label class="flex items-center justify-between text-xs font-medium text-zinc-200 pt-1 cursor-pointer">
+          <span>Fill Interior Gaps</span>
+          <input id="chkFillHoles" type="checkbox" checked class="accent-white w-4 h-4 rounded cursor-pointer">
         </label>
       </div>
 
-      <div class="pt-4 border-t border-zinc-800/80 space-y-3.5">
-        <label class="flex items-center justify-between text-xs text-zinc-200 font-medium cursor-pointer">
-          <span>remove background</span>
-          <input id="chkRemoveBg" type="checkbox" checked class="accent-white w-3.5 h-3.5 rounded">
-        </label>
+      <div class="pt-5 border-t border-zinc-800/80 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Subject Cutout</h2>
+          <input id="chkRemoveBg" type="checkbox" checked class="accent-white w-4 h-4 rounded cursor-pointer">
+        </div>
 
-        <div id="bgOpts" class="space-y-3">
-          <div class="space-y-1.5">
+        <div id="bgOpts" class="space-y-3.5 transition-opacity">
+          <div class="space-y-2">
             <div class="flex items-center justify-between text-xs">
-              <span class="text-zinc-400">tolerance</span>
+              <span class="font-medium text-zinc-200">Tolerance</span>
               <span id="valTol" class="font-mono text-zinc-400">26%</span>
             </div>
             <input id="inpTol" type="range" min="1" max="85" value="26">
           </div>
 
-          <div class="space-y-1.5">
+          <div class="space-y-2">
             <div class="flex items-center justify-between text-xs">
-              <span class="text-zinc-400">feather</span>
+              <span class="font-medium text-zinc-200">Edge Feather</span>
               <span id="valFeather" class="font-mono text-zinc-400">2px</span>
             </div>
             <input id="inpFeather" type="range" min="0" max="10" value="2">
           </div>
 
           <div class="flex items-center justify-between text-xs">
-            <span class="text-zinc-400">key color</span>
+            <span class="font-medium text-zinc-200">Background Color</span>
             <div class="flex items-center gap-2">
-              <button id="btnAutoKey" type="button" class="text-[11px] text-zinc-400 hover:text-white underline">auto</button>
-              <input id="inpKeyColor" type="color" value="#ffffff" class="w-6 h-6 rounded">
+              <button id="btnPickBg" type="button" class="px-2 py-1 rounded-md bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] font-medium text-zinc-300 hover:text-white transition">
+                Eyedropper
+              </button>
+              <button id="btnAutoKey" type="button" class="px-2 py-1 rounded-md bg-zinc-900 hover:bg-zinc-800 border border-zinc-800 text-[11px] font-medium text-zinc-300 hover:text-white transition">
+                Auto
+              </button>
+              <input id="inpKeyColor" type="color" value="#ffffff" class="w-7 h-7 rounded-md">
             </div>
           </div>
 
-          <label class="flex items-center justify-between text-xs text-zinc-400 cursor-pointer">
-            <span>contiguous flood-fill</span>
-            <input id="chkFlood" type="checkbox" checked class="accent-white w-3.5 h-3.5 rounded">
+          <label class="flex items-center justify-between text-xs font-medium text-zinc-200 cursor-pointer">
+            <span>Edge Flood-Fill</span>
+            <input id="chkFlood" type="checkbox" checked class="accent-white w-4 h-4 rounded cursor-pointer">
           </label>
         </div>
       </div>
 
-      <div class="pt-4 border-t border-zinc-800/80 space-y-3.5">
-        <label class="flex items-center justify-between text-xs text-zinc-200 font-medium cursor-pointer">
-          <span>drop shadow</span>
-          <input id="chkShadow" type="checkbox" checked class="accent-white w-3.5 h-3.5 rounded">
-        </label>
+      <div class="pt-5 border-t border-zinc-800/80 space-y-4">
+        <div class="flex items-center justify-between">
+          <h2 class="text-xs font-semibold uppercase tracking-wider text-zinc-400">Drop Shadow</h2>
+          <input id="chkShadow" type="checkbox" checked class="accent-white w-4 h-4 rounded cursor-pointer">
+        </div>
 
-        <div id="shadowOpts" class="space-y-3">
-          <div class="space-y-1.5">
+        <div id="shadowOpts" class="space-y-3.5 transition-opacity">
+          <div class="space-y-2">
             <div class="flex items-center justify-between text-xs">
-              <span class="text-zinc-400">blur</span>
+              <span class="font-medium text-zinc-200">Blur</span>
               <span id="valBlur" class="font-mono text-zinc-400">16px</span>
             </div>
             <input id="inpBlur" type="range" min="0" max="60" value="16">
           </div>
 
+          <div class="space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-medium text-zinc-200">Opacity</span>
+              <span id="valOpac" class="font-mono text-zinc-400">35%</span>
+            </div>
+            <input id="inpOpac" type="range" min="0" max="100" value="35">
+          </div>
+
           <div class="grid grid-cols-2 gap-3">
-            <div class="space-y-1">
-              <div class="flex justify-between text-[11px] text-zinc-400">
-                <span>offset x</span>
-                <span id="valOffX" class="font-mono">0</span>
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="font-medium text-zinc-200">Offset X</span>
+                <span id="valOffX" class="font-mono text-zinc-400">0px</span>
               </div>
               <input id="inpOffX" type="range" min="-30" max="30" value="0">
             </div>
-            <div class="space-y-1">
-              <div class="flex justify-between text-[11px] text-zinc-400">
-                <span>offset y</span>
-                <span id="valOffY" class="font-mono">6</span>
+            <div class="space-y-1.5">
+              <div class="flex justify-between text-xs">
+                <span class="font-medium text-zinc-200">Offset Y</span>
+                <span id="valOffY" class="font-mono text-zinc-400">6px</span>
               </div>
               <input id="inpOffY" type="range" min="-30" max="30" value="6">
             </div>
           </div>
 
-          <div class="space-y-1.5">
-            <div class="flex items-center justify-between text-xs">
-              <span class="text-zinc-400">opacity</span>
-              <span id="valOpac" class="font-mono text-zinc-400">35%</span>
-            </div>
-            <input id="inpOpac" type="range" min="0" max="100" value="35">
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-medium text-zinc-200">Shadow Color</span>
+            <input id="inpShadowColor" type="color" value="#000000" class="w-7 h-7 rounded-md">
           </div>
         </div>
       </div>
@@ -330,7 +361,7 @@
     </aside>
   </main>
 
-  <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml,image/*" class="hidden">
+  <input id="fileInput" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/*" class="hidden">
 
 <script>
 (() => {
@@ -357,7 +388,9 @@
     offX: 0,
     offY: 6,
     opac: 35,
+    shadowColor: '#000000',
     comparing: false,
+    pickingBg: false,
     zoom: 1,
     panX: 0,
     panY: 0
@@ -372,16 +405,19 @@
     dropzone: el('dropzone'),
     dragMask: el('dragMask'),
     toolbar: el('toolbar'),
-    btnUpload: el('btnUpload'),
+    eyedropperBanner: el('eyedropperBanner'),
+    btnCancelPick: el('btnCancelPick'),
+    btnReplace: el('btnReplace'),
     btnChoose: el('btnChoose'),
     btnSample: el('btnSample'),
-    btnReset: el('btnReset'),
-    btnExport: el('btnExport'),
+    btnResetSettings: el('btnResetSettings'),
+    btnDownload: el('btnDownload'),
     btnZoomIn: el('btnZoomIn'),
     btnZoomOut: el('btnZoomOut'),
-    btnFit: el('btnFit'),
+    btnResetView: el('btnResetView'),
     zoomText: el('zoomText'),
     btnCompare: el('btnCompare'),
+    btnCompareFloat: el('btnCompareFloat'),
     inpThickness: el('inpThickness'),
     valThickness: el('valThickness'),
     inpSmooth: el('inpSmooth'),
@@ -406,6 +442,7 @@
     valFeather: el('valFeather'),
     inpKeyColor: el('inpKeyColor'),
     btnAutoKey: el('btnAutoKey'),
+    btnPickBg: el('btnPickBg'),
     chkFlood: el('chkFlood'),
     chkShadow: el('chkShadow'),
     shadowOpts: el('shadowOpts'),
@@ -416,12 +453,17 @@
     inpOffY: el('inpOffY'),
     valOffY: el('valOffY'),
     inpOpac: el('inpOpac'),
-    valOpac: el('valOpac')
+    valOpac: el('valOpac'),
+    inpShadowColor: el('inpShadowColor')
   };
 
-  let timer = null;
+  let rafPending = false;
+  let isInteracting = false;
+  let settleTimer = null;
   let subjectCache = null;
   let subjectCacheKey = '';
+  let edtCache = null;
+  let edtCacheKey = '';
 
   function hexToRgb(hex) {
     const clean = hex.replace('#', '');
@@ -452,7 +494,7 @@
     }
     const hasAlpha = (trans / Math.max(1, total)) > 0.015;
 
-    const pts = [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1], [w >> 1, 0], [0, h >> 1]];
+    const pts = [[0, 0], [w - 1, 0], [0, h - 1], [w - 1, h - 1], [w >> 1, 0], [0, h >> 1], [w - 1, h >> 1], [w >> 1, h - 1]];
     let r = 0, g = 0, b = 0, cnt = 0;
     for (const [x, y] of pts) {
       const idx = (y * w + x) * 4;
@@ -482,6 +524,7 @@
     if (!state.removeBg) {
       subjectCache = c;
       subjectCacheKey = cacheKey;
+      edtCache = null;
       return c;
     }
 
@@ -554,6 +597,7 @@
     ctx.putImageData(imgData, 0, 0);
     subjectCache = c;
     subjectCacheKey = cacheKey;
+    edtCache = null;
     return c;
   }
 
@@ -725,41 +769,57 @@
     const subj = getSubject(state.img);
     const sw = subj.width;
     const sh = subj.height;
-    const maxDim = 1400;
-    const scale = (!fullRes && Math.max(sw, sh) > maxDim) ? (maxDim / Math.max(sw, sh)) : 1;
+    const maxDim = fullRes ? 4096 : (isInteracting ? 680 : 1280);
+    const scale = Math.max(sw, sh) > maxDim ? (maxDim / Math.max(sw, sh)) : 1;
     const w = Math.round(sw * scale);
     const h = Math.round(sh * scale);
+
+    const maxPossibleB = Math.round(80 * scale);
+    const maxPossibleGap = Math.round(24 * scale);
+    const maxPossibleRim = Math.round(36 * scale);
+    const maxPossibleShadow = Math.round((60 * 2 + 30) * scale);
+    const fixedPad = maxPossibleB + maxPossibleGap + maxPossibleRim + maxPossibleShadow + 16;
 
     const b1 = Math.round(state.thickness * scale);
     const gap = state.style === 'double' ? Math.round(state.innerGap * scale) : 0;
     const b2 = state.style === 'double' ? Math.round(state.outerWidth * scale) : 0;
     const sPad = state.shadow ? Math.round((state.blur * 2 + Math.max(Math.abs(state.offX), Math.abs(state.offY))) * scale) : 0;
-    const pad = b1 + gap + b2 + sPad + 14;
+    const pad = fullRes ? (b1 + gap + b2 + sPad + 16) : fixedPad;
 
     const cw = w + pad * 2;
     const ch = h + pad * 2;
+    const baseKey = `${subjectCacheKey}_${cw}_${ch}_${state.fillHoles}`;
 
-    const work = document.createElement('canvas');
-    work.width = cw;
-    work.height = ch;
-    const wCtx = work.getContext('2d', { willReadFrequently: true });
-    wCtx.drawImage(subj, pad, pad, w, h);
+    let baseDist;
+    if (!fullRes && edtCache && edtCacheKey === baseKey) {
+      baseDist = edtCache;
+    } else {
+      const work = document.createElement('canvas');
+      work.width = cw;
+      work.height = ch;
+      const wCtx = work.getContext('2d', { willReadFrequently: true });
+      wCtx.drawImage(subj, pad, pad, w, h);
 
-    const raw = wCtx.getImageData(0, 0, cw, ch).data;
-    const mask = new Uint8Array(cw * ch);
-    for (let i = 0, len = cw * ch; i < len; i++) {
-      mask[i] = raw[i * 4 + 3] > 64 ? 255 : 0;
+      const raw = wCtx.getImageData(0, 0, cw, ch).data;
+      const mask = new Uint8Array(cw * ch);
+      for (let i = 0, len = cw * ch; i < len; i++) {
+        mask[i] = raw[i * 4 + 3] > 64 ? 255 : 0;
+      }
+
+      if (state.fillHoles) fillHoles(mask, cw, ch);
+      baseDist = edt2d(mask, cw, ch);
+      if (!fullRes) {
+        edtCache = baseDist;
+        edtCacheKey = baseKey;
+      }
     }
 
-    if (state.fillHoles) fillHoles(mask, cw, ch);
-
-    let dist = edt2d(mask, cw, ch);
-
+    let dist = baseDist;
     const sRad = Math.round((state.smooth / 100) * Math.max(4, b1 * 0.65));
     if (sRad > 1 && b1 > 0) {
       const dil = new Uint8Array(cw * ch);
       const exp = b1 + sRad;
-      for (let i = 0, len = cw * ch; i < len; i++) dil[i] = dist[i] <= exp ? 0 : 1;
+      for (let i = 0, len = cw * ch; i < len; i++) dil[i] = baseDist[i] <= exp ? 0 : 1;
       const inDist = edt2d(dil, cw, ch);
       const sm = new Uint8Array(cw * ch);
       for (let i = 0, len = cw * ch; i < len; i++) sm[i] = inDist[i] >= sRad ? 1 : 0;
@@ -794,7 +854,8 @@
 
     ctx.save();
     if (state.shadow && state.opac > 0) {
-      ctx.shadowColor = `rgba(0, 0, 0, ${state.opac / 100})`;
+      const sRgb = hexToRgb(state.shadowColor);
+      ctx.shadowColor = `rgba(${sRgb.r}, ${sRgb.g}, ${sRgb.b}, ${state.opac / 100})`;
       ctx.shadowBlur = Math.round(state.blur * scale);
       ctx.shadowOffsetX = Math.round(state.offX * scale);
       ctx.shadowOffsetY = Math.round(state.offY * scale);
@@ -803,30 +864,47 @@
     ctx.restore();
   }
 
-  function update() {
+  function scheduleRender(interactive = false) {
     if (!state.img) return;
-    clearTimeout(timer);
-    timer = setTimeout(() => {
-      requestAnimationFrame(() => {
-        render(ui.canvas, false);
-        applyTransform();
-      });
-    }, 12);
+    if (interactive) {
+      isInteracting = true;
+      clearTimeout(settleTimer);
+      settleTimer = setTimeout(() => {
+        isInteracting = false;
+        scheduleRender(false);
+      }, 140);
+    }
+    if (rafPending) return;
+    rafPending = true;
+    requestAnimationFrame(() => {
+      rafPending = false;
+      const prevW = ui.canvas.width;
+      render(ui.canvas, false);
+      if (prevW && ui.canvas.width && prevW !== ui.canvas.width) {
+        state.zoom = state.zoom * (prevW / ui.canvas.width);
+      }
+      applyTransform();
+    });
   }
 
   function applyTransform() {
-    ui.canvas.style.transform = `translate(${state.panX}px, ${state.panY}px) scale(${state.zoom})`;
+    ui.canvas.style.transform = `translate3d(${state.panX}px, ${state.panY}px, 0) scale(${state.zoom})`;
     ui.zoomText.textContent = `${Math.round(state.zoom * 100)}%`;
   }
 
   function fitView() {
-    if (!ui.canvas.width || !ui.canvas.height) return;
+    if (!ui.canvas.width || !ui.canvas.height || !state.img) return;
     const r = ui.viewport.getBoundingClientRect();
-    const aw = Math.max(80, r.width - 40);
-    const ah = Math.max(80, r.height - 76);
-    state.zoom = Math.min(1, Math.min(aw / ui.canvas.width, ah / ui.canvas.height));
+    const aw = Math.max(100, r.width - 48);
+    const ah = Math.max(100, r.height - 88);
+    const subj = getSubject(state.img);
+    const maxDim = isInteracting ? 680 : 1280;
+    const scale = Math.max(subj.width, subj.height) > maxDim ? (maxDim / Math.max(subj.width, subj.height)) : 1;
+    const contentW = subj.width * scale + 120 * scale;
+    const contentH = subj.height * scale + 120 * scale;
+    state.zoom = Math.min(1.5, Math.min(aw / contentW, ah / contentH));
     state.panX = 0;
-    state.panY = -10;
+    state.panY = -12;
     applyTransform();
   }
 
@@ -835,6 +913,8 @@
     state.name = (filename || 'outliner').replace(/\.[^/.]+$/, '');
     subjectCache = null;
     subjectCacheKey = '';
+    edtCache = null;
+    edtCacheKey = '';
 
     const { hasAlpha, key } = analyzeImage(img);
     state.keyColor = key;
@@ -848,6 +928,7 @@
     ui.dropzone.classList.add('hidden');
     ui.toolbar.classList.remove('hidden');
 
+    isInteracting = false;
     render(ui.canvas, false);
     fitView();
   }
@@ -864,15 +945,57 @@
   }
 
   function loadSample() {
-    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
-      <path d="M200 32 L245 132 L354 144 L272 216 L296 324 L200 266 L104 324 L128 216 L46 144 L155 132 Z" fill="#f4f4f5"/>
-      <circle cx="172" cy="180" r="13" fill="#0a0a0a"/>
-      <circle cx="228" cy="180" r="13" fill="#0a0a0a"/>
-      <path d="M180 212 Q200 230 220 212" stroke="#0a0a0a" stroke-width="7" stroke-linecap="round" fill="none"/>
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="420" viewBox="0 0 420 420">
+      <path d="M210 34 L258 138 L372 152 L286 228 L310 340 L210 280 L110 340 L134 228 L48 152 L162 138 Z" fill="#facc15"/>
+      <circle cx="180" cy="188" r="14" fill="#09090b"/>
+      <circle cx="240" cy="188" r="14" fill="#09090b"/>
+      <path d="M188 222 Q210 242 232 222" stroke="#09090b" stroke-width="8" stroke-linecap="round" fill="none"/>
     </svg>`;
     const img = new Image();
     img.onload = () => loadImg(img, 'sample');
     img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+  }
+
+  function setPickingMode(active) {
+    state.pickingBg = active;
+    ui.eyedropperBanner.classList.toggle('hidden', !active);
+    ui.viewport.classList.toggle('cursor-crosshair', active);
+    ui.viewport.classList.toggle('cursor-grab', !active);
+  }
+
+  function sampleCanvasAt(clientX, clientY) {
+    if (!state.img) return;
+    const rect = ui.canvas.getBoundingClientRect();
+    const rx = (clientX - rect.left) / rect.width;
+    const ry = (clientY - rect.top) / rect.height;
+
+    const subj = getSubject(state.img);
+    const maxDim = isInteracting ? 680 : 1280;
+    const scale = Math.max(subj.width, subj.height) > maxDim ? (maxDim / Math.max(subj.width, subj.height)) : 1;
+    const w = Math.round(subj.width * scale);
+    const h = Math.round(subj.height * scale);
+    const pad = (ui.canvas.width - w) / 2;
+
+    const ix = Math.round(((rx * ui.canvas.width) - pad) / scale);
+    const iy = Math.round(((ry * ui.canvas.height) - pad) / scale);
+    const origW = state.img.naturalWidth || state.img.width;
+    const origH = state.img.naturalHeight || state.img.height;
+
+    if (ix >= 0 && iy >= 0 && ix < origW && iy < origH) {
+      const tmp = document.createElement('canvas');
+      tmp.width = origW;
+      tmp.height = origH;
+      const tCtx = tmp.getContext('2d');
+      tCtx.drawImage(state.img, 0, 0);
+      const px = tCtx.getImageData(ix, iy, 1, 1).data;
+      state.keyColor = { r: px[0], g: px[1], b: px[2] };
+      ui.inpKeyColor.value = rgbToHex(px[0], px[1], px[2]);
+      state.removeBg = true;
+      ui.chkRemoveBg.checked = true;
+      ui.bgOpts.classList.remove('opacity-40', 'pointer-events-none');
+      scheduleRender(false);
+    }
+    setPickingMode(false);
   }
 
   document.querySelectorAll('.style-opt').forEach(btn => {
@@ -882,12 +1005,12 @@
         const active = b.dataset.style === state.style;
         b.classList.toggle('bg-zinc-800', active);
         b.classList.toggle('text-white', active);
-        b.classList.toggle('font-medium', active);
+        b.classList.toggle('shadow-sm', active);
         b.classList.toggle('text-zinc-400', !active);
       });
       ui.doubleOpts.classList.toggle('hidden', state.style !== 'double');
       ui.dashOpts.classList.toggle('hidden', state.style !== 'dashed');
-      update();
+      scheduleRender(false);
     });
   });
 
@@ -900,27 +1023,31 @@
         state.cutoutMode = false;
         state.color = val;
         ui.inpColor.value = val;
-        ui.inpHex.value = val;
+        ui.inpHex.value = val.toUpperCase();
       }
       document.querySelectorAll('.swatch').forEach(b => {
+        b.classList.toggle('border-2', b === btn);
         b.classList.toggle('border-white', b === btn);
+        b.classList.toggle('border', b !== btn);
         b.classList.toggle('border-zinc-700', b !== btn);
       });
-      update();
+      scheduleRender(false);
     });
   });
 
   document.querySelectorAll('.bg-opt').forEach(btn => {
     btn.addEventListener('click', () => {
       const bg = btn.dataset.bg;
-      ui.viewport.classList.remove('grid-dark', 'grid-light', 'bg-[#0a0a0a]', 'bg-white');
+      ui.viewport.classList.remove('grid-dark', 'grid-light', 'bg-[#09090b]', 'bg-white');
       if (bg === 'grid-dark') ui.viewport.classList.add('grid-dark');
       if (bg === 'grid-light') ui.viewport.classList.add('grid-light');
-      if (bg === 'solid-dark') ui.viewport.classList.add('bg-[#0a0a0a]');
+      if (bg === 'solid-dark') ui.viewport.classList.add('bg-[#09090b]');
       if (bg === 'solid-light') ui.viewport.classList.add('bg-white');
       document.querySelectorAll('.bg-opt').forEach(b => {
+        b.classList.toggle('border-2', b === btn);
         b.classList.toggle('border-white', b === btn);
-        b.classList.toggle('border-zinc-700', b !== btn);
+        b.classList.toggle('border', b !== btn);
+        b.classList.toggle('border-zinc-600', b !== btn);
       });
     });
   });
@@ -928,20 +1055,20 @@
   ui.inpThickness.addEventListener('input', e => {
     state.thickness = Number(e.target.value);
     ui.valThickness.textContent = `${state.thickness}px`;
-    update();
+    scheduleRender(true);
   });
 
   ui.inpSmooth.addEventListener('input', e => {
     state.smooth = Number(e.target.value);
     ui.valSmooth.textContent = `${state.smooth}%`;
-    update();
+    scheduleRender(true);
   });
 
   ui.inpColor.addEventListener('input', e => {
     state.cutoutMode = false;
     state.color = e.target.value;
-    ui.inpHex.value = state.color;
-    update();
+    ui.inpHex.value = state.color.toUpperCase();
+    scheduleRender(true);
   });
 
   ui.inpHex.addEventListener('input', e => {
@@ -950,107 +1077,119 @@
       state.cutoutMode = false;
       state.color = v;
       ui.inpColor.value = v;
-      update();
+      scheduleRender(false);
     }
   });
 
   ui.inpInnerGap.addEventListener('input', e => {
     state.innerGap = Number(e.target.value);
     ui.valInnerGap.textContent = `${state.innerGap}px`;
-    update();
+    scheduleRender(true);
   });
 
   ui.inpOuterWidth.addEventListener('input', e => {
     state.outerWidth = Number(e.target.value);
     ui.valOuterWidth.textContent = `${state.outerWidth}px`;
-    update();
+    scheduleRender(true);
   });
 
   ui.inpOuterColor.addEventListener('input', e => {
     state.outerColor = e.target.value;
-    update();
+    scheduleRender(true);
   });
 
   ui.inpDashGap.addEventListener('input', e => {
     state.dashGap = Number(e.target.value);
     ui.valDashGap.textContent = `${state.dashGap}px`;
-    update();
+    scheduleRender(true);
   });
 
   ui.chkFillHoles.addEventListener('change', e => {
     state.fillHoles = e.target.checked;
-    update();
+    scheduleRender(false);
   });
 
   ui.chkRemoveBg.addEventListener('change', e => {
     state.removeBg = e.target.checked;
     ui.bgOpts.classList.toggle('opacity-40', !state.removeBg);
     ui.bgOpts.classList.toggle('pointer-events-none', !state.removeBg);
-    update();
+    scheduleRender(false);
   });
 
   ui.inpTol.addEventListener('input', e => {
     state.tol = Number(e.target.value);
     ui.valTol.textContent = `${state.tol}%`;
-    update();
+    scheduleRender(true);
   });
 
   ui.inpFeather.addEventListener('input', e => {
     state.feather = Number(e.target.value);
     ui.valFeather.textContent = `${state.feather}px`;
-    update();
+    scheduleRender(true);
   });
 
   ui.inpKeyColor.addEventListener('input', e => {
     state.keyColor = hexToRgb(e.target.value);
-    update();
+    scheduleRender(true);
   });
+
+  ui.btnPickBg.addEventListener('click', () => {
+    if (!state.img) return;
+    setPickingMode(!state.pickingBg);
+  });
+
+  ui.btnCancelPick.addEventListener('click', () => setPickingMode(false));
 
   ui.btnAutoKey.addEventListener('click', () => {
     if (!state.img) return;
     const { key } = analyzeImage(state.img);
     state.keyColor = key;
     ui.inpKeyColor.value = rgbToHex(key.r, key.g, key.b);
-    update();
+    scheduleRender(false);
   });
 
   ui.chkFlood.addEventListener('change', e => {
     state.flood = e.target.checked;
-    update();
+    scheduleRender(false);
   });
 
   ui.chkShadow.addEventListener('change', e => {
     state.shadow = e.target.checked;
     ui.shadowOpts.classList.toggle('opacity-40', !state.shadow);
     ui.shadowOpts.classList.toggle('pointer-events-none', !state.shadow);
-    update();
+    scheduleRender(false);
   });
 
   ui.inpBlur.addEventListener('input', e => {
     state.blur = Number(e.target.value);
     ui.valBlur.textContent = `${state.blur}px`;
-    update();
+    scheduleRender(true);
   });
 
   ui.inpOffX.addEventListener('input', e => {
     state.offX = Number(e.target.value);
-    ui.valOffX.textContent = `${state.offX}`;
-    update();
+    ui.valOffX.textContent = `${state.offX}px`;
+    scheduleRender(true);
   });
 
   ui.inpOffY.addEventListener('input', e => {
     state.offY = Number(e.target.value);
-    ui.valOffY.textContent = `${state.offY}`;
-    update();
+    ui.valOffY.textContent = `${state.offY}px`;
+    scheduleRender(true);
   });
 
   ui.inpOpac.addEventListener('input', e => {
     state.opac = Number(e.target.value);
     ui.valOpac.textContent = `${state.opac}%`;
-    update();
+    scheduleRender(true);
   });
 
-  ui.btnUpload.addEventListener('click', () => ui.fileInput.click());
+  ui.inpShadowColor.addEventListener('input', e => {
+    state.shadowColor = e.target.value;
+    scheduleRender(true);
+  });
+
+  ui.btnReplace.addEventListener('click', () => ui.fileInput.click());
   ui.btnChoose.addEventListener('click', e => { e.stopPropagation(); ui.fileInput.click(); });
   ui.dropzone.addEventListener('click', () => ui.fileInput.click());
   ui.btnSample.addEventListener('click', e => { e.stopPropagation(); loadSample(); });
@@ -1084,55 +1223,83 @@
     }
   });
 
-  let panning = false, sx = 0, sy = 0;
+  const activePointers = new Map();
+  let lastPinchDist = 0;
+
   ui.viewport.addEventListener('pointerdown', e => {
-    if (!state.img || e.target.closest('#toolbar')) return;
-    panning = true;
-    sx = e.clientX - state.panX;
-    sy = e.clientY - state.panY;
+    if (!state.img || e.target.closest('#toolbar') || e.target.closest('#eyedropperBanner')) return;
+    if (state.pickingBg) {
+      sampleCanvasAt(e.clientX, e.clientY);
+      return;
+    }
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     ui.viewport.setPointerCapture(e.pointerId);
+    if (activePointers.size === 2) {
+      const pts = Array.from(activePointers.values());
+      lastPinchDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+    }
   });
+
   ui.viewport.addEventListener('pointermove', e => {
-    if (!panning) return;
-    state.panX = e.clientX - sx;
-    state.panY = e.clientY - sy;
-    applyTransform();
+    if (!activePointers.has(e.pointerId)) return;
+    const prev = activePointers.get(e.pointerId);
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (activePointers.size === 1) {
+      state.panX += e.clientX - prev.x;
+      state.panY += e.clientY - prev.y;
+      applyTransform();
+    } else if (activePointers.size === 2) {
+      const pts = Array.from(activePointers.values());
+      const dist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+      if (lastPinchDist > 0) {
+        state.zoom = Math.max(0.1, Math.min(5, state.zoom * (dist / lastPinchDist)));
+        applyTransform();
+      }
+      lastPinchDist = dist;
+    }
   });
-  ui.viewport.addEventListener('pointerup', e => {
-    if (!panning) return;
-    panning = false;
-    ui.viewport.releasePointerCapture(e.pointerId);
-  });
+
+  const endPointer = e => {
+    if (activePointers.has(e.pointerId)) {
+      activePointers.delete(e.pointerId);
+      try { ui.viewport.releasePointerCapture(e.pointerId); } catch (_) {}
+    }
+    if (activePointers.size < 2) lastPinchDist = 0;
+  };
+  ui.viewport.addEventListener('pointerup', endPointer);
+  ui.viewport.addEventListener('pointercancel', endPointer);
+
   ui.viewport.addEventListener('wheel', e => {
     if (!state.img) return;
     e.preventDefault();
-    state.zoom = Math.max(0.1, Math.min(4, state.zoom * (e.deltaY < 0 ? 1.1 : 0.9)));
+    state.zoom = Math.max(0.1, Math.min(5, state.zoom * (e.deltaY < 0 ? 1.12 : 0.89)));
     applyTransform();
   }, { passive: false });
 
-  ui.btnZoomIn.addEventListener('click', () => { state.zoom = Math.min(4, state.zoom * 1.2); applyTransform(); });
-  ui.btnZoomOut.addEventListener('click', () => { state.zoom = Math.max(0.1, state.zoom / 1.2); applyTransform(); });
-  ui.btnFit.addEventListener('click', fitView);
+  ui.btnZoomIn.addEventListener('click', () => { state.zoom = Math.min(5, state.zoom * 1.25); applyTransform(); });
+  ui.btnZoomOut.addEventListener('click', () => { state.zoom = Math.max(0.1, state.zoom / 1.25); applyTransform(); });
+  ui.btnResetView.addEventListener('click', fitView);
 
-  const startCompare = () => {
-    if (!state.img) return;
-    state.comparing = true;
-    ui.btnCompare.classList.add('bg-white', 'text-black');
+  const setComparing = val => {
+    if (!state.img || state.comparing === val) return;
+    state.comparing = val;
+    [ui.btnCompare, ui.btnCompareFloat].forEach(b => {
+      b.classList.toggle('bg-white', val);
+      b.classList.toggle('text-zinc-950', val);
+    });
     render(ui.canvas, false);
     fitView();
   };
-  const endCompare = () => {
-    if (!state.comparing) return;
-    state.comparing = false;
-    ui.btnCompare.classList.remove('bg-white', 'text-black');
-    render(ui.canvas, false);
-    fitView();
-  };
-  ui.btnCompare.addEventListener('pointerdown', startCompare);
-  ui.btnCompare.addEventListener('pointerup', endCompare);
-  ui.btnCompare.addEventListener('pointerleave', endCompare);
 
-  ui.btnReset.addEventListener('click', () => {
+  [ui.btnCompare, ui.btnCompareFloat].forEach(btn => {
+    btn.addEventListener('pointerdown', () => setComparing(true));
+    btn.addEventListener('pointerup', () => setComparing(false));
+    btn.addEventListener('pointerleave', () => setComparing(false));
+    btn.addEventListener('pointercancel', () => setComparing(false));
+  });
+
+  ui.btnResetSettings.addEventListener('click', () => {
     state.thickness = 16;
     state.smooth = 60;
     state.style = 'solid';
@@ -1151,10 +1318,11 @@
     state.offX = 0;
     state.offY = 6;
     state.opac = 35;
+    state.shadowColor = '#000000';
 
     ui.inpThickness.value = 16; ui.valThickness.textContent = '16px';
     ui.inpSmooth.value = 60; ui.valSmooth.textContent = '60%';
-    ui.inpColor.value = '#ffffff'; ui.inpHex.value = '#ffffff';
+    ui.inpColor.value = '#ffffff'; ui.inpHex.value = '#FFFFFF';
     ui.inpInnerGap.value = 4; ui.valInnerGap.textContent = '4px';
     ui.inpOuterWidth.value = 6; ui.valOuterWidth.textContent = '6px';
     ui.inpOuterColor.value = '#18181b';
@@ -1166,23 +1334,24 @@
     ui.chkShadow.checked = true;
     ui.shadowOpts.classList.remove('opacity-40', 'pointer-events-none');
     ui.inpBlur.value = 16; ui.valBlur.textContent = '16px';
-    ui.inpOffX.value = 0; ui.valOffX.textContent = '0';
-    ui.inpOffY.value = 6; ui.valOffY.textContent = '6';
+    ui.inpOffX.value = 0; ui.valOffX.textContent = '0px';
+    ui.inpOffY.value = 6; ui.valOffY.textContent = '6px';
     ui.inpOpac.value = 35; ui.valOpac.textContent = '35%';
+    ui.inpShadowColor.value = '#000000';
 
     document.querySelectorAll('.style-opt').forEach(b => {
       const active = b.dataset.style === 'solid';
       b.classList.toggle('bg-zinc-800', active);
       b.classList.toggle('text-white', active);
-      b.classList.toggle('font-medium', active);
+      b.classList.toggle('shadow-sm', active);
       b.classList.toggle('text-zinc-400', !active);
     });
     ui.doubleOpts.classList.add('hidden');
     ui.dashOpts.classList.add('hidden');
-    update();
+    scheduleRender(false);
   });
 
-  ui.btnExport.addEventListener('click', () => {
+  ui.btnDownload.addEventListener('click', () => {
     if (!state.img) return;
     const out = document.createElement('canvas');
     render(out, true);
